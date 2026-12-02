@@ -1,4 +1,5 @@
 import { useTenantTable } from '../hooks/useTenantTable';
+import FeatureGate from '../components/FeatureGate';
 
 function expiryColor(date: string) {
   const days = (new Date(date).getTime() - Date.now()) / 86400000;
@@ -12,6 +13,7 @@ export default function Compliance() {
   const licenses = useTenantTable('licenses');
   const swms = useTenantTable('swms');
   return (
+    <FeatureGate feature="compliance">
     <div className="p-6">
       <div className="grid grid-cols-4 gap-3 mb-6">
         <div className="border rounded p-3">Total: {licenses.rows.length}</div>
@@ -38,5 +40,6 @@ export default function Compliance() {
         {licenses.rows.length === 0 && <p className="text-gray-500">No licenses yet.</p>}
       </section>
     </div>
+    </FeatureGate>
   );
 }

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import FeatureGate from '../components/FeatureGate';
 import { useJobs } from '../hooks/useJobs';
 import { useJobNotes } from '../hooks/useJobNotes';
 
@@ -33,6 +34,7 @@ export default function VoiceNotes() {
   const save = async () => { await add(note, audio); setNote(''); setAudio(''); };
 
   return (
+    <FeatureGate feature="voice_notes">
     <div className="p-6 max-w-xl mx-auto">
       <h1 className="text-2xl font-bold mb-4">Voice Notes on Jobs</h1>
       <select className="border p-2 rounded w-full mb-3" value={jobId} onChange={e=>setJobId(e.target.value)}>
@@ -59,5 +61,6 @@ export default function VoiceNotes() {
         </ul>
       )}
     </div>
+    </FeatureGate>
   );
 }

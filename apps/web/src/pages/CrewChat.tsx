@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import FeatureGate from '../components/FeatureGate';
 import { useChat } from '../hooks/useChat';
 
 export default function CrewChat() {
   const { messages, send } = useChat();
   const [text, setText] = useState('');
   return (
+    <FeatureGate feature="crew_chat">
     <div className="p-6 max-w-xl mx-auto">
       <h1 className="text-2xl font-bold mb-4">Real-Time Crew Chat</h1>
       <div className="border rounded p-3 h-64 overflow-y-auto mb-3">
@@ -16,5 +18,6 @@ export default function CrewChat() {
         <button className="bg-blue-600 text-white px-4 py-2 rounded">Send</button>
       </form>
     </div>
+    </FeatureGate>
   );
 }

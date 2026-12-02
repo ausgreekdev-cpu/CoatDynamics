@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import FeatureGate from '../components/FeatureGate';
 import { useBlueprints } from '../hooks/useBlueprints';
 
 export default function BlueprintAnnotator() {
@@ -52,6 +53,7 @@ export default function BlueprintAnnotator() {
   };
 
   return (
+    <FeatureGate feature="blueprint_annotator">
     <div className="p-6 max-w-3xl mx-auto">
       <h1 className="text-2xl font-bold mb-4">Blueprint & Floorplan Annotator</h1>
       <input type="file" accept="image/*" onChange={onFile} className="mb-3" />
@@ -71,5 +73,6 @@ export default function BlueprintAnnotator() {
         </ul>
       )}
     </div>
+    </FeatureGate>
   );
 }

@@ -1,4 +1,5 @@
 import { useJobs } from '../hooks/useJobs';
+import FeatureGate from '../components/FeatureGate';
 
 export default function GanttChart() {
   const { jobs, loading } = useJobs();
@@ -6,6 +7,7 @@ export default function GanttChart() {
   const minDate = scheduled.length ? new Date(Math.min(...scheduled.map((j: any) => new Date(j.scheduled_date).getTime()))) : new Date();
   const days = 14;
   return (
+    <FeatureGate feature="gantt">
     <div className="p-6 overflow-x-auto">
       <h1 className="text-2xl font-bold mb-4">Job Gantt Chart</h1>
       {loading ? <p>Loading...</p> : (
@@ -35,5 +37,6 @@ export default function GanttChart() {
         </div>
       )}
     </div>
+    </FeatureGate>
   );
 }

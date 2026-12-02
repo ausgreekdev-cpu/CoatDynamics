@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import FeatureGate from '../components/FeatureGate';
 import { supabase } from '../lib/supabase';
 import { useWeather } from '../hooks/useWeather';
 
@@ -25,6 +26,7 @@ export default function WeatherScheduling() {
   const riskColor = (r: string) => r === 'high' ? 'bg-red-200' : r === 'medium' ? 'bg-yellow-200' : 'bg-green-200';
 
   return (
+    <FeatureGate feature="weather_scheduling">
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-4">Weather-Aware Scheduling</h1>
       <div className="border rounded p-4 mb-6">
@@ -57,5 +59,6 @@ export default function WeatherScheduling() {
         </ul>
       )}
     </div>
+    </FeatureGate>
   );
 }

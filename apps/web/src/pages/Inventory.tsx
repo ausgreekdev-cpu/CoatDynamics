@@ -1,8 +1,10 @@
 import { useTenantTable } from '../hooks/useTenantTable';
+import FeatureGate from '../components/FeatureGate';
 
 export default function Inventory() {
   const { rows, loading, add } = useTenantTable('inventory_items');
   return (
+    <FeatureGate feature="inventory">
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-4">Inventory</h1>
       <AddItem onAdd={add} />
@@ -12,6 +14,7 @@ export default function Inventory() {
         ))}{rows.length === 0 && <li className="text-gray-500">No stock yet.</li>}</ul>
       )}
     </div>
+    </FeatureGate>
   );
 }
 function AddItem({ onAdd }: { onAdd: (p: any) => Promise<void> }) {

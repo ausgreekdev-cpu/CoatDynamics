@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import FeatureGate from '../components/FeatureGate';
 import { supabase } from '../lib/supabase';
 
 export default function PortalPage({ token }: { token: string }) {
@@ -18,6 +19,7 @@ export default function PortalPage({ token }: { token: string }) {
   if (error) return <div className="p-6 text-red-600">Portal error: {error}</div>;
   if (!data) return <div className="p-6">Loading portal...</div>;
   return (
+    <FeatureGate feature="portals">
     <div className="p-6 max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-2">Client Portal</h1>
       <p className="text-gray-600 mb-6">Welcome, {data.client?.name}</p>
@@ -37,5 +39,6 @@ export default function PortalPage({ token }: { token: string }) {
         {(!data.invoices || data.invoices.length === 0) && <li className="text-gray-500">No invoices.</li>}
       </ul>
     </div>
+    </FeatureGate>
   );
 }
