@@ -1,6 +1,117 @@
 {
-  "productName": "Painter SaaS",
-  "version": "0.1.0",
+  "productName": "CoatDynamics",
+  "version": "1.0.0",
+  "description": "All-in-one operations platform for painting enterprises",
   "identifier": "com.painter.saas",
-  "build": { "frontendDist": "../web/dist" }
+  "build": {
+    "frontendDist": "../web/dist",
+    "devUrl": "http://localhost:5173"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "CoatDynamics",
+        "width": 1200,
+        "height": 800,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https://*.supabase.co https://*.stripe.com https://api.revenuecat.com wss://*.supabase.co;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi", "msix"],
+    "identifier": "com.painter.saas",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icns.icns",
+      "icons/ico.ico"
+    ],
+    "resources": ["icons/*"],
+    "longDescription": "All-in-one operations platform for painting enterprises — quotes, jobs, crews, inventory, compliance, and financials — online or offline.",
+    "copyright": "© 2026 CoatDynamics",
+    "tradeMark": "CoatDynamics",
+    "productName": "CoatDynamics"
+  },
+  "tauri": {
+    "allowlist": {
+      "all": false,
+      "shell": {
+        "open": true,
+        "execute": false,
+        "sidecar": false
+      },
+      "fs": {
+        "read": true,
+        "write": true,
+        "copy": false,
+        "createDir": false,
+        "remove": false,
+        "exists": true,
+        "rename": false,
+        "scope": []
+      },
+      "dialog": {
+        "open": true,
+        "save": true,
+        "message": true
+      },
+      "notification": true,
+      "window": {
+        "close": true,
+        "hide": true,
+        "show": true,
+        "maximize": true,
+        "minimize": true,
+        "startDrag": true,
+        "setResizable": true,
+        "setSize": true,
+        "setTitle": true,
+        "setFocus": true,
+        "setMaximizable": true,
+        "setMinimizable": true,
+        "setResizable": true,
+        "setAlwaysOnTop": true
+      },
+      "globalShortcut": false,
+      "http": {
+        "request": true,
+        "websocket": true,
+        "scope": ["https://*.supabase.co*", "https://*.stripe.com*", "https://api.revenuecat.com*"]
+      },
+      "path": {
+        "all": false
+      },
+      "process": {
+        "relaunch": false,
+        "exit": false,
+        "start": false
+      },
+      "dialog": true
+    },
+    "windows": [
+      {
+        "title": "CoatDynamics",
+        "width": 1200,
+        "height": 800,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https://*.supabase.co https://*.stripe.com https://api.revenuecat.com wss://*.supabase.co;"
+    },
+    "updater": {
+      "active": false
+    },
+    "systemTray": {
+      "iconPath": "icons/32x32.png",
+      "iconAsTemplate": true
+    }
+  }
 }

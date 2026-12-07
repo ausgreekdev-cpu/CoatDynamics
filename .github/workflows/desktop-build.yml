@@ -1,0 +1,72 @@
+name: Build Desktop (Microsoft Store / MSIX)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (e.g. 1.0.1)'
+        required: false
+        default: ''
+
+env:
+  NODE_VERSION: 22
+  RUST_VERSION: stable
+
+jobs:
+  build-msix:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install pnpm
+        run: npm install -g pnpm@12
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web
+        run: pnpm --filter web build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Build Tauri (MSIX)
+        working-directory: apps/desktop
+        run: cargo tauri build
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      - name: Upload MSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: painter-saas-msix
+          path: apps/desktop/target/release/bundle/msix/*.msix
+          retention-days: 30
+
+  submit-microsoft-store:
+    needs: build-msix
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && contains(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: painter-saas-msix
+          path: ./msix
+
+      - name: Publish to Microsoft Store (Partner Center)
+        # NOTE: Microsoft Store submissions use the Microsoft Store submission API
+        # with an Azure AD app registration. Add your client id/secret/key here.
+        run: echo "Submit the MSIX at ./msix via Microsoft Partner Center API or manually."

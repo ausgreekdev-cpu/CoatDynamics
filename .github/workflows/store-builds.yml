@@ -1,0 +1,138 @@
+name: Build Mobile (Android + iOS)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (e.g. 1.0.1)'
+        required: false
+        default: ''
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install pnpm
+        run: npm install -g pnpm@12
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web
+        run: pnpm --filter web build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Sync Capacitor (Android)
+        working-directory: apps/mobile
+        run: pnpm exec cap sync android
+
+      - name: Build Android (AAB)
+        working-directory: apps/mobile/android
+        run: |
+          ./gradlew bundleRelease
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: painter-saas-android-aab
+          path: apps/mobile/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install pnpm
+        run: npm install -g pnpm@12
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web
+        run: pnpm --filter web build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Sync Capacitor (iOS)
+        working-directory: apps/mobile
+        run: pnpm exec cap sync ios
+
+      - name: Build iOS (ipa)
+        working-directory: apps/mobile/ios
+        run: |
+          # Requires Xcode project configured with signing team & provisioning profiles.
+          # See: https://capacitorjs.com/docs/ios/lifecycle
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -archivePath App.xcarchive archive
+          xcodebuild -exportArchive -archivePath App.xcarchive -exportPath ./export -exportOptionsPlist ExportOptions.plist
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: painter-saas-ios-ipa
+          path: apps/mobile/ios/export/*.ipa
+          retention-days: 30
+
+  submit-play-store:
+    needs: build-android
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && contains(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: painter-saas-android-aab
+          path: ./aab
+
+      - name: Publish to Google Play Internal Testing
+        uses: r0adkll/google-play-publisher@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.painter.saas
+          releaseFiles: ./aab/*.aab
+          track: internal
+          status: completed
+
+  submit-app-store:
+    needs: build-ios
+    runs-on: macos-latest
+    if: github.event_name == 'push' && contains(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: painter-saas-ios-ipa
+          path: ./ipa
+
+      - name: Publish to App Store Connect (TestFlight)
+        uses: r0adkll/google-play-publisher@v1
+        # NOTE: For iOS, use actions like 'alejandrommendez/action-app-store-connect'
+        # or fastlane with APPLE_ID / APP_ISSUER_ID / APP_PRIVATE_KEY secrets.
+        run: echo "Submit the IPA at ./ipa via App Store Connect or fastlane."
